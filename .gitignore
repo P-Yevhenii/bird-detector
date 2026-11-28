@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Датасет і артефакти навчання (відтворюються скриптами)
+datasets/
+data/
+runs/
+
+# Ваги: у репозиторії тільки фінальна модель
+*.pt
+!weights/best.pt
+
+# Сирі відео до конвертації
+examples/*.webm
+examples/*.mov

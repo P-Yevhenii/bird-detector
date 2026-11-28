@@ -1,0 +1,4 @@
+# Python >= 3.10. torch/torchvision встановлюються як залежності ultralytics
+# (на Apple Silicon pip ставить збірку з підтримкою MPS, на Linux/Windows — CUDA/CPU).
+ultralytics==8.4.220
+opencv-python>=4.10

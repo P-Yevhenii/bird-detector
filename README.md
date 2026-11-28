@@ -21,7 +21,7 @@ examples/           вхідні/вихідні відео і кадри
 
 ## Встановлення
 
-Потрібен Python ≥ 3.10. Перевірено на Python 3.11.9, macOS (Apple M1 Pro), torch 2.15.0, ultralytics 8.4.220.
+Потрібен Python ≥ 3.10. Перевірено на macOS (Apple M1 Pro) з Python 3.11.9 і 3.14.2, torch 2.15.0, ultralytics 8.4.220.
 
 ```bash
 git clone https://github.com/P-Yevhenii/bird-detector.git
@@ -41,13 +41,13 @@ pip install -r requirements.txt
 Ваги вже в репозиторії, тож датасет і навчання для цього не потрібні:
 
 ```bash
-python predict_video.py --input examples/input_pigeons.mp4 --output out.mp4
+python predict_video.py --input examples/input_pigeons.mp4 --output runs/pigeons.mp4
 ```
 
 ## Обробка відео
 
 ```bash
-python predict_video.py                                    # examples/input.mp4 -> examples/output.mp4
+python predict_video.py                                    # examples/input.mp4 -> runs/predict/output.mp4
 python predict_video.py --input my.mp4 --output my_out.mp4 --conf 0.35 --imgsz 1280
 ```
 
@@ -60,7 +60,7 @@ python predict_video.py --input my.mp4 --output my_out.mp4 --conf 0.35 --imgsz 1
 OpenCV записує відео кодеком `mp4v`, який не відтворюється в браузері й на GitHub. Відео в `examples/` перекодовані в H.264:
 
 ```bash
-ffmpeg -i out.mp4 -c:v libx264 -crf 23 -pix_fmt yuv420p -movflags +faststart out_h264.mp4
+ffmpeg -i my_out.mp4 -c:v libx264 -crf 23 -pix_fmt yuv420p -movflags +faststart my_out_h264.mp4
 ```
 
 ## Датасет
@@ -183,7 +183,7 @@ python evaluate.py
 python prepare_data.py   # ~860 МБ завантаження, data/
 python train.py          # ~1 год на M1 Pro (MPS)
 python evaluate.py       # таблиця метрик
-python predict_video.py  # examples/output.mp4
+python predict_video.py  # runs/predict/output.mp4
 ```
 
 Через різні версії torch і пристрої цифри можуть трохи відрізнятися навіть з тим самим seed.

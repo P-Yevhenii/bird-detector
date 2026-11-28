@@ -4,7 +4,7 @@ Frames are read with OpenCV, passed through the fine-tuned YOLO26n model one by 
 with the original resolution and frame rate. Each box is labelled `bird 0.87`.
 
 Usage:
-    python predict_video.py                                   # examples/input.mp4 -> examples/output.mp4
+    python predict_video.py                                   # examples/input.mp4 -> runs/predict/output.mp4
     python predict_video.py --input birds.mp4 --output birds_out.mp4 --conf 0.25
 """
 
@@ -32,8 +32,8 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run the bird detector on a video file.")
     parser.add_argument("--input", type=Path, default=ROOT / "examples" / "input.mp4",
                         help="Input video (default: examples/input.mp4)")
-    parser.add_argument("--output", type=Path, default=ROOT / "examples" / "output.mp4",
-                        help="Output video with boxes, .mp4 (default: examples/output.mp4)")
+    parser.add_argument("--output", type=Path, default=ROOT / "runs" / "predict" / "output.mp4",
+                        help="Output video with boxes, .mp4 (default: runs/predict/output.mp4)")
     parser.add_argument("--weights", type=Path, default=ROOT / "weights" / "best.pt",
                         help="Model weights (default: weights/best.pt)")
     parser.add_argument("--conf", type=float, default=0.35,

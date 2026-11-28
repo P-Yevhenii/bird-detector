@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import random
 import shutil
+import ssl
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -85,13 +86,33 @@ def parse_args() -> argparse.Namespace:
 # --------------------------------------------------------------------------- download
 
 
-def _progress(block_num: int, block_size: int, total_size: int) -> None:
-    if total_size <= 0:
-        return
-    done = min(block_num * block_size, total_size)
-    pct = done * 100 / total_size
-    sys.stdout.write(f"\r    {done / 2**20:7.1f} / {total_size / 2**20:.1f} MB ({pct:5.1f}%)")
-    sys.stdout.flush()
+def _ssl_context() -> ssl.SSLContext:
+    """Default SSL context extended with the certifi CA bundle.
+
+    Python from python.org on macOS does not use the system keychain, so plain urllib fails with
+    CERTIFICATE_VERIFY_FAILED. certifi comes with ultralytics (via requests). System CAs are kept
+    as well, so corporate/proxy certificates and SSL_CERT_FILE keep working.
+    """
+    context = ssl.create_default_context()
+    try:
+        import certifi
+    except ImportError:
+        return context
+    context.load_verify_locations(cafile=certifi.where())
+    return context
+
+
+def download(url: str, dest: Path) -> None:
+    """Stream `url` to `dest`, printing progress."""
+    with urllib.request.urlopen(url, context=_ssl_context(), timeout=60) as resp, dest.open("wb") as f:
+        total = int(resp.headers.get("Content-Length", 0))
+        done = 0
+        while chunk := resp.read(1 << 20):
+            f.write(chunk)
+            done += len(chunk)
+            if total:
+                sys.stdout.write(f"\r    {done / 2**20:7.1f} / {total / 2**20:.1f} MB ({done * 100 / total:5.1f}%)")
+                sys.stdout.flush()
 
 
 def download_and_extract(urls: tuple[str, ...], raw_dir: Path) -> Path:
@@ -107,7 +128,7 @@ def download_and_extract(urls: tuple[str, ...], raw_dir: Path) -> Path:
             print(f"[download] {url}")
             tmp = archive.with_suffix(".part")
             try:
-                urllib.request.urlretrieve(url, tmp, reporthook=_progress)
+                download(url, tmp)
             except Exception as exc:  # network errors, HTTP errors
                 tmp.unlink(missing_ok=True)
                 raise SystemExit(f"\nDownload failed for {url}: {exc}") from exc

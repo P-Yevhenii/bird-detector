@@ -22,3 +22,7 @@ runs/
 # Сирі відео до конвертації
 examples/*.webm
 examples/*.mov
+
+# Нотатки агента (локальні, не для репозиторію)
+CLAUDE.md
+PROGRESS.md

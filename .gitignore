@@ -2,12 +2,9 @@
 __pycache__/
 *.py[cod]
 .venv/
-venv/
-.env
 
 # IDE / OS
 .idea/
-.vscode/
 .DS_Store
 
 # Датасет і артефакти навчання (відтворюються скриптами)
@@ -19,11 +16,6 @@ runs/
 *.pt
 !weights/best.pt
 
-# Сирі відео до конвертації
+# Вихідні відео, з яких вирізано приклади
 examples/*.webm
-examples/*.mov
 examples/pexels_*.mp4
-
-# Нотатки агента (локальні, не для репозиторію)
-CLAUDE.md
-PROGRESS.md

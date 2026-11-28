@@ -28,12 +28,14 @@ import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import certifi
 import cv2
 
 VOC_URLS: tuple[str, ...] = (
     "https://github.com/ultralytics/assets/releases/download/v0.0.0/VOCtrainval_06-Nov-2007.zip",
     "https://github.com/ultralytics/assets/releases/download/v0.0.0/VOCtest_06-Nov-2007.zip",
 )
+ROOT = Path(__file__).resolve().parent
 TARGET_CLASS = "bird"
 SPLITS: tuple[str, ...] = ("train", "val")
 
@@ -63,9 +65,9 @@ class Sample:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build a YOLO `bird` dataset from Pascal VOC 2007.")
-    parser.add_argument("--raw-dir", type=Path, default=Path("datasets"),
+    parser.add_argument("--raw-dir", type=Path, default=ROOT / "datasets",
                         help="Where VOC archives are downloaded and extracted (default: datasets)")
-    parser.add_argument("--out-dir", type=Path, default=Path("data"),
+    parser.add_argument("--out-dir", type=Path, default=ROOT / "data",
                         help="Output directory for the YOLO dataset and bird.yaml (default: data)")
     parser.add_argument("--val-ratio", type=float, default=0.2, help="Validation share (default: 0.2)")
     parser.add_argument("--neg-ratio", type=float, default=0.12,
@@ -94,10 +96,6 @@ def _ssl_context() -> ssl.SSLContext:
     as well, so corporate/proxy certificates and SSL_CERT_FILE keep working.
     """
     context = ssl.create_default_context()
-    try:
-        import certifi
-    except ImportError:
-        return context
     context.load_verify_locations(cafile=certifi.where())
     return context
 

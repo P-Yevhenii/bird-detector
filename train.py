@@ -12,14 +12,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import platform
 import shutil
 import sys
 import time
 from pathlib import Path
 
 import torch
-import ultralytics
 from ultralytics import YOLO
 
 ROOT = Path(__file__).resolve().parent
@@ -50,8 +48,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--optimizer", default="AdamW",
                         help="Optimizer: AdamW | SGD | auto ... (default: AdamW)")
     parser.add_argument("--lr0", type=float, default=0.0005, help="Initial learning rate (default: 0.0005)")
-    parser.add_argument("--no-cos-lr", dest="cos_lr", action="store_false",
-                        help="Use linear LR decay instead of cosine")
     parser.add_argument("--imgsz", type=int, default=640, help="Train image size (default: 640)")
     parser.add_argument("--batch", type=int, default=16,
                         help="Batch size (default: 16, fits 16 GB unified memory on MPS)")
@@ -61,9 +57,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42, help="Random seed (default: 42)")
     parser.add_argument("--fraction", type=float, default=1.0,
                         help="Share of the train set to use, for quick checks (default: 1.0)")
-    parser.add_argument("--project", type=Path, default=ROOT / "runs",
-                        help="Directory for training runs (default: runs)")
-    parser.add_argument("--name", default="bird_yolo26n", help="Run name inside --project (default: bird_yolo26n)")
     parser.add_argument("--weights-out", type=Path, default=ROOT / "weights" / "best.pt",
                         help="Where to copy the best checkpoint (default: weights/best.pt)")
     args = parser.parse_args()
@@ -76,16 +69,9 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def print_environment(device: str) -> None:
-    print(f"Python {platform.python_version()} | torch {torch.__version__} | ultralytics {ultralytics.__version__}")
-    print(f"Platform: {platform.platform()} | processor: {platform.processor() or 'n/a'}")
-    print(f"Device: {device}")
-
-
 def main() -> None:
     args = parse_args()
     device = select_device(args.device)
-    print_environment(device)
 
     model = YOLO(args.model)
     started = time.perf_counter()
@@ -95,18 +81,16 @@ def main() -> None:
         patience=args.patience,
         optimizer=args.optimizer,
         lr0=args.lr0,
-        cos_lr=args.cos_lr,
+        cos_lr=True,
         imgsz=args.imgsz,
         batch=args.batch,
         device=device,
         workers=args.workers,
         seed=args.seed,
-        deterministic=True,
         fraction=args.fraction,
-        project=str(args.project.resolve()),
-        name=args.name,
+        project=str(ROOT / "runs"),
+        name="bird_yolo26n",
         single_cls=True,
-        plots=True,
     )
     elapsed_min = (time.perf_counter() - started) / 60
 

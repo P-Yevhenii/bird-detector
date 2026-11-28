@@ -37,7 +37,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--weights", type=Path, default=ROOT / "weights" / "best.pt",
                         help="Model weights (default: weights/best.pt)")
     parser.add_argument("--conf", type=float, default=0.35,
-                        help="Confidence threshold (default: 0.35; val F1 peaks at ~0.49, lower keeps small birds)")
+                        help="Confidence threshold (default: 0.35; lower keeps more small birds)")
     parser.add_argument("--imgsz", type=int, default=1280,
                         help="Inference image size (default: 1280; on HD video it finds ~4x more small flying "
                              "birds than 640 at ~1.6x the cost, use 640 for low-res video)")

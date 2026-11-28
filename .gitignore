@@ -22,6 +22,7 @@ runs/
 # Сирі відео до конвертації
 examples/*.webm
 examples/*.mov
+examples/pexels_*.mp4
 
 # Нотатки агента (локальні, не для репозиторію)
 CLAUDE.md

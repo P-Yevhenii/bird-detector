@@ -2,7 +2,7 @@
 
 Детекція птахів (один клас `bird`) на відео. Модель — YOLO26n (`yolo26n.pt`, Ultralytics), донавчена на птахах із Pascal VOC 2007.
 
-Приклади: [`examples/output.mp4`](examples/output.mp4) (чайки) і [`examples/output_pigeons.mp4`](examples/output_pigeons.mp4) (голуби); вхідні кліпи — `examples/input.mp4`, `examples/input_pigeons.mp4`.
+Приклади: [`examples/output.mp4`](examples/output.mp4) (чайки) і [`examples/output_pigeons.mp4`](examples/output_pigeons.mp4) (голуби); вхідні кліпи — `examples/input.mp4`, `examples/input_pigeons.mp4`. Джерела й ліцензії відео — у розділі [Джерела відео](#джерела-відео).
 
 ## Встановлення
 
@@ -112,3 +112,8 @@ ffmpeg -i examples/output.mp4 -c:v libx264 -pix_fmt yuv420p -movflags +faststart
 - Тайлінг або SAHI для дрібних птахів; навчання на `imgsz 1280`; аугментація motion blur.
 - Трекінг (ByteTrack, вбудований в Ultralytics), щоб стабілізувати бокси між кадрами.
 - Окрема test-вибірка для чесної оцінки.
+
+## Джерела відео
+
+- **Чайки** (`examples/input.mp4`, `examples/output.mp4`, `examples/compare_imgsz_640_vs_1280.jpg`): [Flock of Common (Larus canus) and Herring (Larus argentatus) Gulls](https://commons.wikimedia.org/wiki/File:Flock_of_Common_%28Larus_canus%29_and_Herring_%28Larus_argentatus%29_Gulls.webm), автор The Nature Box, Wikimedia Commons, ліцензія [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Зміни: вирізано фрагмент 52–72 с, зменшено до 1280x720, прибрано звук; в `output.mp4` і на кадрі додано бокси детекції. Ці файли поширюються на тих самих умовах CC BY-SA 4.0.
+- **Голуби** (`examples/input_pigeons.mp4`, `examples/output_pigeons.mp4`, `examples/frame_pigeons_dense.jpg`): відео «Flock of Pigeons Feeding on City Street» з Pexels (ID 28705456), [ліцензія Pexels](https://www.pexels.com/license/). Зміни: вирізано фрагмент 4–24 с, зменшено до 1280x720; в `output_pigeons.mp4` і на кадрі додано бокси детекції.

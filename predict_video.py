@@ -1,7 +1,8 @@
 """Detect birds in a video and write a copy with bounding boxes drawn on every frame.
 
 Frames are read with OpenCV, passed through the fine-tuned YOLO26n model one by one and written back
-with the original resolution and frame rate. Each box is labelled `bird 0.87`.
+with the original resolution and frame rate. Each box is labelled with the class name and confidence,
+e.g. `bird 0.87`.
 
 Usage:
     python predict_video.py                                   # examples/input.mp4 -> runs/predict/output.mp4
@@ -72,16 +73,16 @@ def open_video(path: Path) -> tuple[cv2.VideoCapture, float, int, int, int]:
     return cap, fps, width, height, total
 
 
-def draw_detections(frame: np.ndarray, boxes: np.ndarray, scores: np.ndarray) -> None:
-    """Draw boxes with `bird <score>` labels and a bird counter, in place."""
+def draw_detections(frame: np.ndarray, boxes: np.ndarray, scores: np.ndarray, names: list[str]) -> None:
+    """Draw boxes with `<class> <score>` labels and a bird counter, in place."""
     height, width = frame.shape[:2]
     scale = max(min(width, height) / 720, 0.5)
     thickness = max(round(2 * scale), 1)
     font_scale = 0.6 * scale
 
-    for (x1, y1, x2, y2), score in zip(boxes.astype(int), scores):
+    for (x1, y1, x2, y2), score, name in zip(boxes.astype(int), scores, names):
         cv2.rectangle(frame, (x1, y1), (x2, y2), BOX_COLOR, thickness)
-        label = f"bird {score:.2f}"
+        label = f"{name} {score:.2f}"
         (tw, th), baseline = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, thickness)
         top = y1 - th - baseline - 4 if y1 - th - baseline - 4 >= 0 else y1  # keep the label inside the frame
         cv2.rectangle(frame, (x1, top), (x1 + tw + 4, top + th + baseline + 4), BOX_COLOR, cv2.FILLED)
@@ -120,7 +121,8 @@ def main() -> None:
             result = model.predict(frame, conf=args.conf, imgsz=args.imgsz, device=device, verbose=False)[0]
             boxes = result.boxes.xyxy.cpu().numpy()
             scores = result.boxes.conf.cpu().numpy()
-            draw_detections(frame, boxes, scores)
+            names = [result.names[int(c)] for c in result.boxes.cls.tolist()]
+            draw_detections(frame, boxes, scores, names)
             writer.write(frame)
 
             frames += 1

@@ -90,7 +90,8 @@ def main() -> None:
         fraction=args.fraction,
         project=str(ROOT / "runs"),
         name="bird_yolo26n",
-        single_cls=True,
+        # No `single_cls`: it renames the class to `item`, so Ultralytics cannot match it to COCO `bird`
+        # and starts the classification head from scratch, losing the pretrained small-bird features.
     )
     elapsed_min = (time.perf_counter() - started) / 60
 

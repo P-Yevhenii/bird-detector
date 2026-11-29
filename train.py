@@ -47,7 +47,12 @@ def parse_args() -> argparse.Namespace:
     # the COCO-pretrained bird features after warmup (val mAP50 0.70 -> 0.37), so fine-tune gently instead.
     parser.add_argument("--optimizer", default="AdamW",
                         help="Optimizer: AdamW | SGD | auto ... (default: AdamW)")
-    parser.add_argument("--lr0", type=float, default=0.0005, help="Initial learning rate (default: 0.0005)")
+    parser.add_argument("--lr0", type=float, default=0.0002, help="Initial learning rate (default: 0.0002)")
+    # Ultralytics' default warmup_bias_lr=0.1 starts bias params at a lr 500x above lr0: it wrecks the
+    # COCO-pretrained bird head in the first epoch (val mAP50 0.81 -> 0.21) and most of the run is spent
+    # recovering. With 0 the biases warm up like the other weights and epoch 1 already gives ~0.80.
+    parser.add_argument("--warmup-bias-lr", type=float, default=0.0,
+                        help="Warmup initial learning rate for biases (default: 0.0; Ultralytics default 0.1)")
     parser.add_argument("--imgsz", type=int, default=640, help="Train image size (default: 640)")
     parser.add_argument("--batch", type=int, default=16,
                         help="Batch size (default: 16, fits 16 GB unified memory on MPS)")
@@ -81,6 +86,7 @@ def main() -> None:
         patience=args.patience,
         optimizer=args.optimizer,
         lr0=args.lr0,
+        warmup_bias_lr=args.warmup_bias_lr,
         cos_lr=True,
         imgsz=args.imgsz,
         batch=args.batch,
